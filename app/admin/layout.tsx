@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BrandLogo } from "@/components/BrandLogo";
 import { isAdmin } from "@/lib/admin-auth";
 
 const links = [
@@ -18,7 +19,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <div className="min-h-screen bg-mist">
       <aside className="fixed inset-y-0 left-0 hidden w-56 border-r border-line bg-paper md:block">
-        <div className="logo px-6 py-6">JIFXE</div>
+        <div className="px-6 py-6">
+          <BrandLogo href="/admin" size="sm" />
+        </div>
         <nav className="flex flex-col px-3 text-[13px]">
           {links.map((l) => (
             <Link key={l.href} href={l.href} className="px-3 py-2 hover:bg-mist">

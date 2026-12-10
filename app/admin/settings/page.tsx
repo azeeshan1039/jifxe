@@ -24,13 +24,14 @@ export default async function AdminSettings() {
             defaultValue={s.freeShippingThreshold}
           />
         </div>
-        <Field name="whatsapp" label="WHATSAPP" defaultValue={s.whatsapp} />
         <Field name="email" label="EMAIL" defaultValue={s.email} />
         <Field name="phone" label="PHONE" defaultValue={s.phone} />
+        <Field name="location" label="LOCATION" defaultValue={s.location} />
         <Field name="hours" label="HOURS" defaultValue={s.hours} />
-        <Field name="instagram" label="INSTAGRAM URL" defaultValue={s.instagram} />
-        <Field name="facebook" label="FACEBOOK URL" defaultValue={s.facebook} />
-        <Field name="pinterest" label="PINTEREST URL" defaultValue={s.pinterest} />
+        <input type="hidden" name="whatsapp" defaultValue={s.whatsapp || s.phone} />
+        <input type="hidden" name="instagram" defaultValue={s.instagram} />
+        <input type="hidden" name="facebook" defaultValue={s.facebook} />
+        <input type="hidden" name="pinterest" defaultValue={s.pinterest} />
         <Field name="heroEyebrow" label="HERO EYEBROW" defaultValue={s.heroEyebrow} />
         <Field name="heroTitle" label="HERO TITLE" defaultValue={s.heroTitle} />
         <TextAreaField name="heroSubtitle" label="HERO SUBTITLE" defaultValue={s.heroSubtitle} />

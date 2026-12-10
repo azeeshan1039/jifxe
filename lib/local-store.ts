@@ -1,5 +1,6 @@
 import { promises as fs } from "fs";
 import path from "path";
+import { DEFAULT_CARE, DEFAULT_QUANTITY, DEFAULT_SHIPPING_NOTE } from "@/lib/catalog-defaults";
 import { seedPages, seedProducts, seedReviews, defaultSettings } from "@/lib/seed-data";
 import type {
   Order,
@@ -21,10 +22,54 @@ type Store = {
 
 const file = path.join(process.cwd(), ".data", "store.json");
 
+function normalizeStore(store: Store): Store {
+  store.settings = { ...defaultSettings, ...store.settings };
+  const staleContact =
+    !store.settings.location ||
+    store.settings.email === "care@jifxe.com" ||
+    store.settings.phone.includes("123 4567") ||
+    store.settings.shippingFee === 350;
+  if (staleContact) {
+    store.settings = {
+      ...store.settings,
+      email: defaultSettings.email,
+      phone: defaultSettings.phone,
+      location: defaultSettings.location,
+      shippingFee: defaultSettings.shippingFee,
+      whatsapp: defaultSettings.whatsapp,
+      instagram: "",
+      facebook: "",
+      pinterest: "",
+    };
+  }
+  store.products = store.products.map((p) => ({
+    ...p,
+    quantity: typeof p.quantity === "number" ? p.quantity : DEFAULT_QUANTITY,
+    care: p.care || DEFAULT_CARE,
+    shippingNote: p.shippingNote || DEFAULT_SHIPPING_NOTE,
+  }));
+  store.pages = store.pages.map((page) => {
+    const next = seedPages.find((p) => p.slug === page.slug);
+    if (!next) return page;
+    const blob = JSON.stringify(page);
+    if (
+      blob.includes("Karachi") ||
+      blob.includes("care@jifxe.com") ||
+      blob.includes("PKR 350") ||
+      blob.includes("Cash on Delivery") ||
+      blob.includes("WhatsApp")
+    ) {
+      return next;
+    }
+    return page;
+  });
+  return store;
+}
+
 async function ensureStore(): Promise<Store> {
   try {
     const raw = await fs.readFile(file, "utf8");
-    return JSON.parse(raw) as Store;
+    return normalizeStore(JSON.parse(raw) as Store);
   } catch {
     const initial: Store = {
       products: seedProducts,

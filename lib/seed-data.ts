@@ -1,3 +1,4 @@
+import { DEFAULT_CARE, DEFAULT_QUANTITY, DEFAULT_SHIPPING_NOTE } from "@/lib/catalog-defaults";
 import type {
   PageContent,
   Product,
@@ -8,15 +9,16 @@ import type {
 export const defaultSettings: SiteSettings = {
   announcement:
     "COMPLIMENTARY DELIVERY ACROSS PAKISTAN ON ORDERS OVER PKR 20,000",
-  shippingFee: 350,
+  shippingFee: 200,
   freeShippingThreshold: 20000,
-  whatsapp: "+923001234567",
-  email: "care@jifxe.com",
-  phone: "+92 300 123 4567",
+  whatsapp: "03002036656",
+  email: "customercare@jifxe.com",
+  phone: "0300 2036656",
+  location: "Lahore",
   hours: "MON—SAT / 10AM—7PM",
-  instagram: "https://instagram.com",
-  facebook: "https://facebook.com",
-  pinterest: "https://pinterest.com",
+  instagram: "",
+  facebook: "",
+  pinterest: "",
   heroEyebrow: "AUTUMN / WINTER 2025",
   heroTitle: "DEFINED BY STYLE.",
   heroSubtitle: "Timeless pieces designed for everyday expression.",
@@ -59,8 +61,8 @@ export const seedProducts: Product[] = [
       "A sharply considered silhouette in a tactile wool blend. Designed with an effortless drape and precise, enduring details.",
     material: "Premium wool blend with a smooth lining and tonal hardware.",
     fit: "Relaxed tailored fit. Model wears size M.",
-    care: "Dry clean only. Store on a shaped hanger.",
-    shippingNote: "Delivery in 3–5 working days. Returns within 7 days.",
+    care: DEFAULT_CARE,
+    shippingNote: DEFAULT_SHIPPING_NOTE,
     featured: true,
     isNew: false,
     published: true,
@@ -69,6 +71,7 @@ export const seedProducts: Product[] = [
       { name: "Stone", hex: "#c4b8a5" },
     ],
     sizes: ["S", "M", "L", "XL"],
+    quantity: DEFAULT_QUANTITY,
     images: woolCoatImages,
     createdAt: "2025-09-01T00:00:00.000Z",
   },
@@ -83,8 +86,8 @@ export const seedProducts: Product[] = [
       "An elongated knit layer with a quiet drape. Soft structure, clean lines, and a weight that holds through cooler evenings.",
     material: "Fine-gauge merino blend with ribbed cuffs and hem.",
     fit: "Longline, slightly oversized. Model wears size M.",
-    care: "Hand wash cold. Lay flat to dry.",
-    shippingNote: "Delivery in 3–5 working days. Returns within 7 days.",
+    care: DEFAULT_CARE,
+    shippingNote: DEFAULT_SHIPPING_NOTE,
     featured: true,
     isNew: true,
     published: true,
@@ -93,6 +96,7 @@ export const seedProducts: Product[] = [
       { name: "Ivory", hex: "#efeee8" },
     ],
     sizes: ["S", "M", "L", "XL"],
+    quantity: DEFAULT_QUANTITY,
     images: [
       {
         url: "/images/cardigan.jpg",
@@ -117,8 +121,8 @@ export const seedProducts: Product[] = [
       "A formal overcoat with a sculpted shoulder and double-breasted close. Built to last seasons, not moments.",
     material: "Heavyweight wool with satin lining and horn buttons.",
     fit: "Tailored through the body with ease at the shoulder. Model wears size M.",
-    care: "Dry clean only.",
-    shippingNote: "Delivery in 3–5 working days. Returns within 7 days.",
+    care: DEFAULT_CARE,
+    shippingNote: DEFAULT_SHIPPING_NOTE,
     featured: true,
     isNew: false,
     published: true,
@@ -127,6 +131,7 @@ export const seedProducts: Product[] = [
       { name: "Navy", hex: "#1d2a44" },
     ],
     sizes: ["S", "M", "L", "XL"],
+    quantity: DEFAULT_QUANTITY,
     images: [
       {
         url: "/images/overcoat.jpg",
@@ -151,8 +156,8 @@ export const seedProducts: Product[] = [
       "A close-knit ribbed cardigan with a gentle hand-feel. Everyday layering with a precise, unhurried finish.",
     material: "Cotton-wool rib with mother-of-pearl buttons.",
     fit: "Regular fit. Model wears size M.",
-    care: "Gentle machine wash. Reshape while damp.",
-    shippingNote: "Delivery in 3–5 working days. Returns within 7 days.",
+    care: DEFAULT_CARE,
+    shippingNote: DEFAULT_SHIPPING_NOTE,
     featured: true,
     isNew: false,
     published: true,
@@ -161,6 +166,7 @@ export const seedProducts: Product[] = [
       { name: "Black", hex: "#111111" },
     ],
     sizes: ["S", "M", "L", "XL"],
+    quantity: DEFAULT_QUANTITY,
     images: [
       {
         url: "/images/cardigan.jpg",
@@ -185,8 +191,8 @@ export const seedProducts: Product[] = [
       "A wrap silhouette cinched with a self-belt. Fluid through the body, composed at the collar.",
     material: "Brushed wool-cashmere blend with interior ties.",
     fit: "Wrap fit, adjustable at the waist. Model wears size M.",
-    care: "Dry clean only. Store on a shaped hanger.",
-    shippingNote: "Delivery in 3–5 working days. Returns within 7 days.",
+    care: DEFAULT_CARE,
+    shippingNote: DEFAULT_SHIPPING_NOTE,
     featured: false,
     isNew: false,
     published: true,
@@ -195,6 +201,7 @@ export const seedProducts: Product[] = [
       { name: "Black", hex: "#111111" },
     ],
     sizes: ["S", "M", "L", "XL"],
+    quantity: DEFAULT_QUANTITY,
     images: [
       {
         url: "/images/wrap-coat.jpg",
@@ -219,8 +226,8 @@ export const seedProducts: Product[] = [
       "A limited brushed-mohair knit with a haloed surface. Light in the hand, rich in texture.",
     material: "Mohair-wool blend, brushed finish.",
     fit: "Relaxed, cropped-long. Model wears size M.",
-    care: "Hand wash cold. Do not wring. Lay flat to dry.",
-    shippingNote: "Delivery in 3–5 working days. Returns within 7 days.",
+    care: DEFAULT_CARE,
+    shippingNote: DEFAULT_SHIPPING_NOTE,
     featured: false,
     isNew: true,
     published: true,
@@ -229,6 +236,7 @@ export const seedProducts: Product[] = [
       { name: "Ink", hex: "#222222" },
     ],
     sizes: ["S", "M", "L", "XL"],
+    quantity: DEFAULT_QUANTITY,
     images: [
       {
         url: "/images/cardigan.jpg",
@@ -315,7 +323,7 @@ export const seedPages: PageContent[] = [
       },
       {
         heading: "Designed in Pakistan",
-        body: "JIFXE is conceived in Karachi. Our silhouettes are edited, not inflated — an enduring wardrobe of coats and cardigans.",
+        body: "JIFXE is conceived in Lahore. Our silhouettes are edited, not inflated — an enduring wardrobe of coats and cardigans.",
       },
     ],
   },
@@ -323,11 +331,11 @@ export const seedPages: PageContent[] = [
     slug: "contact",
     title: "CONTACT US.",
     eyebrow: "CLIENT SERVICES",
-    body: "We are here Monday to Saturday, 10am–7pm. Reach us by email, phone, or WhatsApp for order support and styling notes.",
+    body: "We are here Monday to Saturday, 10am–7pm. Reach us by email or phone for order support and styling notes.",
     sections: [
       {
         heading: "Studio",
-        body: "Karachi, Pakistan\ncare@jifxe.com\n+92 300 123 4567",
+        body: "Lahore, Pakistan\ncustomercare@jifxe.com\n0300 2036656",
       },
     ],
   },
@@ -335,7 +343,7 @@ export const seedPages: PageContent[] = [
     slug: "shipping",
     title: "SHIPPING & RETURNS.",
     eyebrow: "CLIENT SERVICES",
-    body: "Complimentary delivery across Pakistan on orders over PKR 20,000. Standard shipping is PKR 350.",
+    body: "Complimentary delivery across Pakistan on orders over PKR 20,000. Standard shipping is PKR 200.",
     sections: [
       {
         heading: "Delivery",
@@ -343,11 +351,11 @@ export const seedPages: PageContent[] = [
       },
       {
         heading: "Returns",
-        body: "Unworn items with original tags may be returned within 7 days of delivery. Sale and limited pieces are final. Contact care@jifxe.com to arrange a return.",
+        body: "Unworn items with original tags may be returned within 7 days of delivery. Sale and limited pieces are final. Contact customercare@jifxe.com to arrange a return.",
       },
       {
         heading: "Payment",
-        body: "Choose Cash on Delivery or Online Payment at checkout. For online payment, our team will contact you on WhatsApp to coordinate.",
+        body: "After placing your order, our team will contact you to complete online payment. Cash on Delivery is not available.",
       },
     ],
   },
@@ -378,12 +386,12 @@ export const seedPages: PageContent[] = [
         body: "3–5 working days across Pakistan after dispatch.",
       },
       {
-        heading: "Do you offer Cash on Delivery?",
-        body: "Yes. COD is available nationwide, alongside WhatsApp-coordinated online payment.",
+        heading: "How do I pay?",
+        body: "After you place an order, our team will contact you to complete online payment. Cash on Delivery is not available.",
       },
       {
         heading: "Can I exchange a size?",
-        body: "Yes, within 7 days, subject to availability. Email care@jifxe.com with your order number.",
+        body: "Yes, within 7 days, subject to availability. Email customercare@jifxe.com with your order number.",
       },
       {
         heading: "Are your pieces limited?",
@@ -402,8 +410,8 @@ export const seedPages: PageContent[] = [
         body: "Name, phone, address, and optional email for orders. Newsletter emails if you subscribe. We do not sell your data.",
       },
       {
-        heading: "WhatsApp",
-        body: "If you choose online payment, we may contact the number provided to coordinate payment. You can ask us to stop at any time.",
+        heading: "Contact after order",
+        body: "After you place an order, we may contact the number provided to complete online payment. You can ask us to stop at any time.",
       },
     ],
   },
@@ -415,7 +423,7 @@ export const seedPages: PageContent[] = [
     sections: [
       {
         heading: "Orders",
-        body: "An order is confirmed when we accept it by email or WhatsApp. We may decline an order if stock is unavailable.",
+        body: "An order is confirmed when we accept it by email or phone. We may decline an order if stock is unavailable.",
       },
       {
         heading: "Pricing",

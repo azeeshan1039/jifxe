@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { deleteOrderAction, updateOrderAction } from "@/app/actions/admin";
+import { OrderDetailsModal } from "@/components/admin/OrderDetailsModal";
 import { getOrders } from "@/lib/db";
 import { formatDate, formatPkr } from "@/lib/format";
 
@@ -27,17 +27,15 @@ export default async function AdminOrders() {
             {orders.map((o) => (
               <tr key={o.id} className="border-b border-line">
                 <td className="p-4">
-                  <Link href={`/admin/orders/${o.id}`} className="hover:underline">
-                    {o.orderNumber}
-                  </Link>
-                      <p className="text-[11px] text-mute">{formatDate(o.createdAt)}</p>
+                  <p>{o.orderNumber}</p>
+                  <p className="text-[11px] text-mute">{formatDate(o.createdAt)}</p>
                 </td>
                 <td className="p-4">
                   {o.fullName}
-                  <p className="text-[11px] text-mute">{o.city}</p>
+                  <p className="text-[11px] text-mute">{o.phone}</p>
                 </td>
                 <td className="p-4">{formatPkr(o.total)}</td>
-                <td className="p-4 uppercase">{o.paymentMethod}</td>
+                <td className="p-4 uppercase">{o.paymentMethod === "cod" ? "COD" : "Online"}</td>
                 <td className="p-4">
                   <form action={updateOrderAction} className="flex items-center gap-2">
                     <input type="hidden" name="id" value={o.id} />
@@ -56,10 +54,13 @@ export default async function AdminOrders() {
                   </form>
                 </td>
                 <td className="p-4 text-right">
-                  <form action={deleteOrderAction}>
-                    <input type="hidden" name="id" value={o.id} />
-                    <button className="text-[11px] tracking-[0.12em] text-mute">DELETE</button>
-                  </form>
+                  <div className="flex items-center justify-end gap-3">
+                    <OrderDetailsModal order={o} />
+                    <form action={deleteOrderAction}>
+                      <input type="hidden" name="id" value={o.id} />
+                      <button className="text-[11px] tracking-[0.12em] text-mute">DELETE</button>
+                    </form>
+                  </div>
                 </td>
               </tr>
             ))}

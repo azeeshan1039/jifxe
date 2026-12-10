@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import { BrandLogo } from "@/components/BrandLogo";
 
 const shopLinks = [
   { href: "/shop", label: "Shop All" },
@@ -36,15 +37,15 @@ export function Header({ cartCount }: { cartCount: number }) {
             <span className="block h-px w-5 bg-ink" />
           </span>
         </button>
-        <Link href="/" className="logo hidden md:inline">
-          JIFXE
-        </Link>
+        <span className="hidden md:inline-flex">
+          <BrandLogo />
+        </span>
       </div>
 
       <div className="flex justify-center">
-        <Link href="/" className="logo md:hidden">
-          JIFXE
-        </Link>
+        <span className="md:hidden">
+          <BrandLogo size="sm" />
+        </span>
         <nav className="hidden items-center gap-[38px] md:flex">
           <Link href="/" className={`nav-link ${onHome ? "active" : ""}`}>
             HOME
@@ -84,13 +85,13 @@ export function Header({ cartCount }: { cartCount: number }) {
             <path d="M20 20l-3-3" />
           </svg>
         </Link>
-        <Link href="/bag" aria-label="Shopping bag" className="relative flex items-center gap-[3px]">
+        <Link href="/bag" aria-label="Shopping bag" className="relative flex h-11 items-center gap-[3px]">
           <svg width="16" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
             <path d="M6 8h12l-1 13H7L6 8z" />
             <path d="M9 8V7a3 3 0 0 1 6 0v1" />
           </svg>
           {cartCount > 0 && (
-            <span className="grid h-[17px] w-[17px] place-items-center rounded-full bg-black text-[9px] text-white">
+            <span className="flex h-[17px] w-[17px] shrink-0 items-center justify-center overflow-hidden rounded-full bg-black text-[9px] leading-[17px] text-white">
               {cartCount}
             </span>
           )}

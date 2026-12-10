@@ -56,17 +56,21 @@ export default async function BagPage() {
                     </p>
                     <p className="product-price mt-3">{formatPkr(item.price)}</p>
                   </div>
-                  <div className="mt-4 flex items-center justify-between">
-                    <form action={updateQtyAction} className="flex h-10 items-center border border-line">
+                  <div className="cart-item-actions mt-4">
+                    <form action={updateQtyAction} className="quantity">
                       <input type="hidden" name="productId" value={item.productId} />
                       <input type="hidden" name="color" value={item.color} />
                       <input type="hidden" name="size" value={item.size} />
-                      <button name="quantity" value={item.quantity - 1} className="w-10">
-                        −
+                      <button name="quantity" value={item.quantity - 1} aria-label="Decrease quantity">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+                          <path d="M5 12h14" />
+                        </svg>
                       </button>
-                      <span className="w-8 text-center text-sm">{item.quantity}</span>
-                      <button name="quantity" value={item.quantity + 1} className="w-10">
-                        +
+                      <span>{item.quantity}</span>
+                      <button name="quantity" value={item.quantity + 1} aria-label="Increase quantity">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+                          <path d="M5 12h14M12 5v14" />
+                        </svg>
                       </button>
                     </form>
                     <form action={removeItemAction}>
@@ -98,7 +102,7 @@ export default async function BagPage() {
               <span>{formatPkr(total)}</span>
             </div>
             <p className="text-[11px] leading-5 text-mute">
-              Choose Cash on Delivery or Online Payment at checkout.
+              After placing your order, our team will contact you to complete online payment.
             </p>
             <Link href="/checkout" className="btn btn-dark mt-6 w-full">
               PROCEED TO CHECKOUT

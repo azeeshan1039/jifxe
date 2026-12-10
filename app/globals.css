@@ -558,16 +558,43 @@ select {
 }
 
 .quantity {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
   align-items: center;
-  justify-content: space-around;
+  justify-items: center;
   min-width: 105px;
   height: 51px;
   border: 1px solid #bbb;
 }
 
+.quantity button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  line-height: 1;
+}
+
 .quantity span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
   font-size: 11px;
+  line-height: 1;
+  text-align: center;
+}
+
+.cart-item-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cart-item-actions .quantity {
+  height: 42px;
 }
 
 .product-buy .btn.full {

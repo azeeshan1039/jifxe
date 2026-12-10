@@ -22,7 +22,11 @@ export const metadata: Metadata = {
     template: "%s — JIFXE",
   },
   description:
-    "Shop JIFXE’s premium coats and cardigans. Browse styles, read reviews, and place cash-on-delivery orders or inquire via WhatsApp.",
+    "Shop JIFXE’s premium coats and cardigans. Browse styles, read reviews, and place an order — our team will contact you to complete online payment.",
+  icons: {
+    icon: [{ url: "/icon.png", type: "image/png" }],
+    apple: [{ url: "/apple-icon.png", type: "image/png" }],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

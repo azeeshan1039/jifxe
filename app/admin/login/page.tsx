@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { BrandLogo } from "@/components/BrandLogo";
 import { isAdmin } from "@/lib/admin-auth";
 
 export default async function AdminLoginPage({
@@ -12,7 +13,9 @@ export default async function AdminLoginPage({
   return (
     <div className="flex min-h-screen items-center justify-center bg-mist px-6">
       <div className="w-full max-w-md bg-paper p-10">
-        <p className="logo text-center">JIFXE</p>
+        <div className="flex justify-center">
+          <BrandLogo href="/" />
+        </div>
         <h1 className="display-section mt-8">ADMIN.</h1>
         <p className="mt-2 text-sm text-mute">Sign in to manage the store.</p>
         {error && <p className="mt-4 text-sm text-red-700">Invalid credentials.</p>}

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getOrder, getSettings } from "@/lib/db";
+import { getOrder } from "@/lib/db";
 import { formatPkr } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Order confirmed" };
@@ -12,7 +12,7 @@ export default async function OrderPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const [order, settings] = await Promise.all([getOrder(id), getSettings()]);
+  const order = await getOrder(id);
   if (!order) notFound();
 
   return (
@@ -20,10 +20,8 @@ export default async function OrderPage({
       <p className="label text-ink">ORDER CONFIRMED</p>
       <h1 className="display-page my-[25px]">THANK YOU.</h1>
       <p className="mt-6 text-[15px] leading-7 text-mute">
-        Your order {order.orderNumber} has been received. We will confirm by phone
-        {order.paymentMethod === "online"
-          ? ` and contact you on WhatsApp (${settings.whatsapp}) to coordinate payment.`
-          : " and collect cash on delivery."}
+        Your order {order.orderNumber} has been received. Our team will contact you at {order.phone} to
+        complete online payment.
       </p>
       <div className="mt-10 border border-line p-6 text-[14px]">
         <p className="text-[12px] tracking-[0.16em]">SUMMARY</p>
@@ -42,7 +40,7 @@ export default async function OrderPage({
           <span>{formatPkr(order.total)}</span>
         </div>
         <p className="mt-4 text-[12px] text-mute">
-          {order.fullName} · {order.city} · {order.paymentMethod === "cod" ? "Cash on Delivery" : "Online / WhatsApp"}
+          {order.fullName} · {order.city} · Online payment
         </p>
       </div>
       <Link href="/shop" className="text-link mt-10">

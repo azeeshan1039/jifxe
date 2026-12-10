@@ -34,7 +34,7 @@ export async function placeOrderAction(formData: FormData) {
     city,
     postalCode: String(formData.get("postalCode") ?? "").trim(),
     instructions: String(formData.get("instructions") ?? "").trim(),
-    paymentMethod: (String(formData.get("paymentMethod") ?? "cod") as PaymentMethod) || "cod",
+    paymentMethod: "online" as PaymentMethod,
     subtotal,
     shipping,
     total: subtotal + shipping,
