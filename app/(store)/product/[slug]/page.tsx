@@ -5,6 +5,7 @@ import { ProductGallery } from "@/components/store/ProductGallery";
 import { ProductPurchase } from "@/components/store/ProductPurchase";
 import { ReviewForm } from "@/components/store/ReviewForm";
 import { Stars } from "@/components/store/Stars";
+import { getCart } from "@/lib/cart";
 import { getProduct, getReviews } from "@/lib/db";
 import { formatPkr } from "@/lib/format";
 
@@ -27,7 +28,10 @@ export default async function ProductPage({
   const { slug } = await params;
   const product = await getProduct(slug);
   if (!product) notFound();
-  const reviews = await getReviews({ productId: product.id });
+  const [reviews, cart] = await Promise.all([getReviews({ productId: product.id }), getCart()]);
+  const inBag = cart
+    .filter((i) => i.productId === product.id)
+    .reduce((n, i) => n + i.quantity, 0);
   const avg =
     reviews.length > 0
       ? reviews.reduce((n, r) => n + r.rating, 0) / reviews.length
@@ -47,7 +51,7 @@ export default async function ProductPage({
           <h1 className="display-product">{product.name}</h1>
           <p className="detail-price">{formatPkr(product.price)}</p>
           <p className="detail-description">{product.description}</p>
-          <ProductPurchase product={product} />
+          <ProductPurchase product={product} inBag={inBag} />
           <Accordions product={product} />
         </div>
       </div>

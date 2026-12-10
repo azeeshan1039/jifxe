@@ -551,6 +551,16 @@ select {
   background: #3d7c44;
 }
 
+.stock.out i {
+  background: #999;
+}
+
+.quantity button:disabled,
+.btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
 .buy-row {
   display: grid;
   grid-template-columns: 112px 1fr;

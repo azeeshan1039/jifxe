@@ -1,14 +1,17 @@
 import { deleteOrderAction, updateOrderAction } from "@/app/actions/admin";
+import { StockError } from "@/components/admin/StockError";
 import { getOrder } from "@/lib/db";
 import { formatPkr } from "@/lib/format";
 import { notFound, redirect } from "next/navigation";
 
 export default async function OrderDetail({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ error?: string }>;
 }) {
-  const { id } = await params;
+  const [{ id }, { error }] = await Promise.all([params, searchParams]);
   const order = await getOrder(id);
   if (!order) notFound();
 
@@ -16,6 +19,11 @@ export default async function OrderDetail({
     <div className="max-w-3xl">
       <p className="label">ORDER</p>
       <h1 className="display-section mt-2">{order.orderNumber}</h1>
+      {error === "stock" && (
+        <div className="mt-6">
+          <StockError />
+        </div>
+      )}
       <div className="mt-8 space-y-2 bg-paper p-6 text-sm">
         <p>
           <strong>{order.fullName}</strong> · {order.phone}
@@ -45,6 +53,7 @@ export default async function OrderDetail({
       </ul>
       <form action={updateOrderAction} className="mt-6 flex gap-3">
         <input type="hidden" name="id" value={order.id} />
+        <input type="hidden" name="returnTo" value={`/admin/orders/${order.id}`} />
         <select name="status" defaultValue={order.status} className="border border-line bg-paper px-3 py-2">
           {["pending", "confirmed", "shipped", "delivered", "cancelled"].map((s) => (
             <option key={s}>{s}</option>

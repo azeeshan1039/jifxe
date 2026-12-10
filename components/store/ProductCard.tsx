@@ -12,18 +12,25 @@ export function ProductCard({ product }: { product: Product }) {
   const [size, setSize] = useState(product.sizes[1] ?? product.sizes[0] ?? "M");
   const [color, setColor] = useState(product.colors[0]?.name ?? "Black");
   const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
   const hover = product.images.find((i) => i.isHover) ?? product.images[1];
   const main = product.images[0];
+  const soldOut = product.quantity <= 0;
 
   async function quickAdd() {
     setPending(true);
+    setError("");
     const fd = new FormData();
     fd.set("slug", product.slug);
     fd.set("size", size);
     fd.set("color", color);
     fd.set("quantity", "1");
-    await addToCartAction(fd);
+    const res = await addToCartAction(fd);
     setPending(false);
+    if (!res.ok) {
+      setError(res.error);
+      return;
+    }
     setOpen(false);
   }
 
@@ -48,7 +55,11 @@ export function ProductCard({ product }: { product: Product }) {
             className="hover-image object-cover"
           />
         )}
-        {product.badge && <span className="product-tag">{product.badge}</span>}
+        {soldOut ? (
+          <span className="product-tag">Sold Out</span>
+        ) : (
+          product.badge && <span className="product-tag">{product.badge}</span>
+        )}
       </Link>
       <div className="product-info">
         <Link href={`/product/${product.slug}`}>
@@ -61,9 +72,13 @@ export function ProductCard({ product }: { product: Product }) {
               <i key={c.name} title={c.name} style={{ background: c.hex }} />
             ))}
           </div>
-          <button type="button" className="quick-add" onClick={() => setOpen(true)}>
-            QUICK ADD +
-          </button>
+          {soldOut ? (
+            <span className="quick-add">SOLD OUT</span>
+          ) : (
+            <button type="button" className="quick-add" onClick={() => setOpen(true)}>
+              QUICK ADD +
+            </button>
+          )}
         </div>
       </div>
 
@@ -109,6 +124,7 @@ export function ProductCard({ product }: { product: Product }) {
             <button type="button" disabled={pending} onClick={quickAdd} className="btn btn-dark w-full">
               {pending ? "ADDING…" : "ADD TO BAG"}
             </button>
+            {error && <p className="mt-3 text-[11px] text-red-700">{error}</p>}
           </div>
         </div>
       )}

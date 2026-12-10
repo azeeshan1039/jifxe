@@ -1,8 +1,10 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { cartSubtotal, getCart, setCart } from "@/lib/cart";
-import { createOrder, getSettings } from "@/lib/db";
+import { createOrder, getSettings, releaseStock, reserveStock } from "@/lib/db";
+import { sendOrderPlacedEmail } from "@/lib/email";
 import { shippingCost } from "@/lib/format";
 import type { PaymentMethod } from "@/lib/types";
 
@@ -26,21 +28,36 @@ export async function placeOrderAction(formData: FormData) {
     redirect("/checkout?error=missing");
   }
 
-  const order = await createOrder({
-    fullName,
-    phone,
-    email: String(formData.get("email") ?? "").trim(),
-    address,
-    city,
-    postalCode: String(formData.get("postalCode") ?? "").trim(),
-    instructions: String(formData.get("instructions") ?? "").trim(),
-    paymentMethod: "online" as PaymentMethod,
-    subtotal,
-    shipping,
-    total: subtotal + shipping,
-    items: cart,
-  });
+  if (!(await reserveStock(cart))) redirect("/bag?error=stock");
+
+  let order;
+  try {
+    order = await createOrder({
+      fullName,
+      phone,
+      email: String(formData.get("email") ?? "").trim(),
+      address,
+      city,
+      postalCode: String(formData.get("postalCode") ?? "").trim(),
+      instructions: String(formData.get("instructions") ?? "").trim(),
+      paymentMethod: "online" as PaymentMethod,
+      subtotal,
+      shipping,
+      total: subtotal + shipping,
+      items: cart,
+    });
+  } catch (err) {
+    await releaseStock(cart);
+    throw err;
+  }
+
+  try {
+    await sendOrderPlacedEmail(order);
+  } catch (err) {
+    console.error(`[email] Failed to send notification for ${order.orderNumber}`, err);
+  }
 
   await setCart([]);
+  revalidatePath("/", "layout");
   redirect(`/order/${order.id}`);
 }

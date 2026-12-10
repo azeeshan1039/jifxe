@@ -3,13 +3,25 @@ import Image from "next/image";
 import Link from "next/link";
 import { removeItemAction, updateQtyAction } from "@/app/actions/cart";
 import { cartCount, cartSubtotal, getCart } from "@/lib/cart";
-import { getSettings } from "@/lib/db";
+import { getProducts, getSettings } from "@/lib/db";
 import { formatPkr, shippingCost } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Shopping Bag" };
 
-export default async function BagPage() {
-  const [cart, settings] = await Promise.all([getCart(), getSettings()]);
+export default async function BagPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const [{ error }, cart, settings, products] = await Promise.all([
+    searchParams,
+    getCart(),
+    getSettings(),
+    getProducts({ includeUnpublished: true }),
+  ]);
+  const stockOf = (productId: string) => products.find((p) => p.id === productId)?.quantity ?? 0;
+  const inBagOf = (productId: string) =>
+    cart.filter((i) => i.productId === productId).reduce((n, i) => n + i.quantity, 0);
   const subtotal = cartSubtotal(cart);
   const shipping = shippingCost(subtotal, settings.shippingFee, settings.freeShippingThreshold);
   const total = subtotal + shipping;
@@ -26,6 +38,13 @@ export default async function BagPage() {
         </div>
       </div>
 
+      {error === "stock" && (
+        <p className="mt-8 text-sm text-red-700">
+          Some pieces in your bag no longer have enough stock. Please adjust the quantities below and try
+          again.
+        </p>
+      )}
+
       {cart.length === 0 ? (
         <div className="py-24 text-center">
           <p className="text-mute">Your bag is empty.</p>
@@ -36,7 +55,10 @@ export default async function BagPage() {
       ) : (
         <div className="grid gap-12 pt-10 lg:grid-cols-[1fr_360px]">
           <ul>
-            {cart.map((item) => (
+            {cart.map((item) => {
+              const stock = stockOf(item.productId);
+              const inBag = inBagOf(item.productId);
+              return (
               <li
                 key={`${item.productId}-${item.color}-${item.size}`}
                 className="flex gap-5 border-b border-line py-8"
@@ -55,6 +77,11 @@ export default async function BagPage() {
                       COLOR: {item.color.toUpperCase()} / SIZE: {item.size}
                     </p>
                     <p className="product-price mt-3">{formatPkr(item.price)}</p>
+                    {inBag > stock && (
+                      <p className="mt-2 text-[11px] text-red-700">
+                        {stock <= 0 ? "Out of stock — please remove." : `Only ${stock} available.`}
+                      </p>
+                    )}
                   </div>
                   <div className="cart-item-actions mt-4">
                     <form action={updateQtyAction} className="quantity">
@@ -67,7 +94,12 @@ export default async function BagPage() {
                         </svg>
                       </button>
                       <span>{item.quantity}</span>
-                      <button name="quantity" value={item.quantity + 1} aria-label="Increase quantity">
+                      <button
+                        name="quantity"
+                        value={item.quantity + 1}
+                        disabled={inBag >= stock}
+                        aria-label="Increase quantity"
+                      >
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
                           <path d="M5 12h14M12 5v14" />
                         </svg>
@@ -82,7 +114,8 @@ export default async function BagPage() {
                   </div>
                 </div>
               </li>
-            ))}
+              );
+            })}
           </ul>
 
           <aside className="h-fit bg-[#f3f3f1] p-8">
