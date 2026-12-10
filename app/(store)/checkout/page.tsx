@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { placeOrderAction } from "@/app/actions/checkout";
+import { BrandLogo } from "@/components/BrandLogo";
 import { cartSubtotal, getCart } from "@/lib/cart";
 import { getSettings } from "@/lib/db";
 import { formatPkr, shippingCost } from "@/lib/format";
@@ -27,9 +28,7 @@ export default async function CheckoutPage({
   return (
     <div>
       <div className="flex h-20 items-center justify-between border-b border-[#ccc] px-[5vw]">
-        <Link href="/" className="logo">
-          JIFXE
-        </Link>
+        <BrandLogo />
         <p className="text-[8px] tracking-[0.18em] text-mute">SECURE CHECKOUT</p>
       </div>
       <div className="grid lg:grid-cols-[1.3fr_1fr]">
@@ -58,28 +57,15 @@ export default async function CheckoutPage({
             <Field name="instructions" label="DELIVERY INSTRUCTIONS (OPTIONAL)" />
 
             <div>
-              <p className="mb-4 text-[12px] tracking-[0.16em]">PAYMENT METHOD</p>
-              <label className="mb-3 flex cursor-pointer items-start justify-between gap-4 border border-ink p-5">
-                <span>
-                  <input type="radio" name="paymentMethod" value="cod" defaultChecked className="mr-3" />
-                  <span className="text-[13px] font-medium tracking-[0.08em]">CASH ON DELIVERY (COD)</span>
-                  <span className="mt-1 block text-[12px] text-mute">
-                    Pay in cash when your order is delivered.
-                  </span>
-                </span>
-                <span className="text-[11px] tracking-[0.16em]">PKR</span>
-              </label>
-              <label className="flex cursor-pointer items-start justify-between gap-4 border border-line p-5">
-                <span>
-                  <input type="radio" name="paymentMethod" value="online" className="mr-3" />
-                  <span className="text-[13px] font-medium tracking-[0.08em]">ONLINE PAYMENT</span>
-                  <span className="mt-1 block text-[12px] text-mute">
-                    Place your order now. Our team will contact you via WhatsApp to coordinate the online
-                    payment.
-                  </span>
-                </span>
-                <span className="text-[11px]">WA</span>
-              </label>
+              <p className="mb-4 text-[12px] tracking-[0.16em]">PAYMENT</p>
+              <input type="hidden" name="paymentMethod" value="online" />
+              <div className="border border-ink p-5">
+                <p className="text-[13px] font-medium tracking-[0.08em]">ONLINE PAYMENT</p>
+                <p className="mt-2 text-[12px] leading-5 text-mute">
+                  After placing your order, our team will contact you to complete online payment. Cash on
+                  delivery is not available.
+                </p>
+              </div>
             </div>
 
             <button
@@ -111,7 +97,7 @@ export default async function CheckoutPage({
                   {item.image && (
                     <Image src={item.image} alt="" fill className="object-cover" sizes="48px" />
                   )}
-                  <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-ink text-[10px] text-white">
+                  <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-ink text-[10px] leading-none text-white">
                     {item.quantity}
                   </span>
                 </div>

@@ -86,11 +86,15 @@ export function ProductPurchase({ product }: { product: Product }) {
       <div className="buy-row">
         <div className="quantity">
           <button type="button" onClick={() => setQty((n) => Math.max(1, n - 1))} aria-label="Decrease quantity">
-            −
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+              <path d="M5 12h14" />
+            </svg>
           </button>
           <span>{qty}</span>
           <button type="button" onClick={() => setQty((n) => n + 1)} aria-label="Increase quantity">
-            +
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+              <path d="M5 12h14M12 5v14" />
+            </svg>
           </button>
         </div>
         <button type="button" disabled={pending} onClick={() => add(false)} className="btn btn-dark add-btn">
@@ -101,8 +105,8 @@ export function ProductPurchase({ product }: { product: Product }) {
         BUY NOW — PROCEED TO CHECKOUT
       </button>
       <div className="payment-note">
-        <strong>FLEXIBLE PAYMENT</strong>
-        <span>Choose Cash on Delivery or Online Payment at checkout.</span>
+        <strong>ONLINE PAYMENT</strong>
+        <span>After you place your order, our team will contact you to complete payment.</span>
       </div>
     </div>
   );

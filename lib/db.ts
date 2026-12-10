@@ -1,5 +1,6 @@
 import { createAdminClient, isSupabaseConfigured } from "@/lib/supabase/admin";
 import { localGetStore, localMutate } from "@/lib/local-store";
+import { DEFAULT_CARE, DEFAULT_SHIPPING_NOTE } from "@/lib/catalog-defaults";
 import { seedPages, seedProducts, seedReviews, defaultSettings } from "@/lib/seed-data";
 import { orderNumberFrom, slugify } from "@/lib/format";
 import type {
@@ -25,13 +26,14 @@ function mapProduct(row: Record<string, unknown>): Product {
     description: String(row.description ?? ""),
     material: String(row.material ?? ""),
     fit: String(row.fit ?? ""),
-    care: String(row.care ?? ""),
-    shippingNote: String(row.shipping_note ?? ""),
+    care: String(row.care || DEFAULT_CARE),
+    shippingNote: String(row.shipping_note || DEFAULT_SHIPPING_NOTE),
     featured: Boolean(row.featured),
     isNew: Boolean(row.is_new),
     published: row.published !== false,
     colors: (row.colors as Product["colors"]) ?? [],
     sizes: (row.sizes as string[]) ?? ["S", "M", "L", "XL"],
+    quantity: Number(row.quantity ?? 0),
     images: (row.images as Product["images"]) ?? [],
     createdAt: String(row.created_at ?? new Date().toISOString()),
   };
@@ -48,7 +50,7 @@ function mapOrder(row: Record<string, unknown>, items: Order["items"] = []): Ord
     city: String(row.city),
     postalCode: String(row.postal_code ?? ""),
     instructions: String(row.instructions ?? ""),
-    paymentMethod: (row.payment_method as PaymentMethod) ?? "cod",
+    paymentMethod: (row.payment_method as PaymentMethod) ?? "online",
     status: (row.status as OrderStatus) ?? "pending",
     subtotal: Number(row.subtotal),
     shipping: Number(row.shipping),
@@ -63,11 +65,11 @@ export async function getSettings(): Promise<SiteSettings> {
     const sb = createAdminClient();
     if (sb) {
       const { data } = await sb.from("settings").select("*").eq("id", "site").maybeSingle();
-      if (data?.value) return { ...defaultSettings, ...(data.value as SiteSettings) };
+      if (data?.value) return { ...defaultSettings, ...(data.value as Partial<SiteSettings>) };
     }
   }
   const store = await localGetStore();
-  return store.settings;
+  return { ...defaultSettings, ...store.settings };
 }
 
 export async function saveSettings(settings: SiteSettings) {
@@ -127,6 +129,7 @@ export async function upsertProduct(product: Product) {
         published: product.published,
         colors: product.colors,
         sizes: product.sizes,
+        quantity: product.quantity,
         images: product.images,
         created_at: product.createdAt || new Date().toISOString(),
       });
@@ -344,12 +347,27 @@ export async function createOrder(input: Omit<Order, "id" | "orderNumber" | "cre
         items: order.items,
         created_at: order.createdAt,
       });
-      if (!error) return order;
+      if (!error) {
+        for (const item of order.items) {
+          const { data } = await sb.from("products").select("quantity").eq("id", item.productId).maybeSingle();
+          if (data) {
+            await sb
+              .from("products")
+              .update({ quantity: Math.max(0, Number(data.quantity ?? 0) - item.quantity) })
+              .eq("id", item.productId);
+          }
+        }
+        return order;
+      }
     }
   }
 
   await localMutate((s) => {
     s.orders.unshift(order);
+    for (const item of order.items) {
+      const product = s.products.find((p) => p.id === item.productId);
+      if (product) product.quantity = Math.max(0, (product.quantity ?? 0) - item.quantity);
+    }
   });
   return order;
 }

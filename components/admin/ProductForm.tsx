@@ -1,5 +1,6 @@
 import { saveProductAction } from "@/app/actions/admin";
 import { ImageUpload } from "@/components/admin/ImageUpload";
+import { DEFAULT_CARE, DEFAULT_SHIPPING_NOTE } from "@/lib/catalog-defaults";
 import type { Product } from "@/lib/types";
 import { redirect } from "next/navigation";
 
@@ -18,6 +19,7 @@ export function ProductForm({ product }: { product?: Product }) {
       <Field name="name" label="NAME" defaultValue={product?.name} required />
       <Field name="slug" label="SLUG" defaultValue={product?.slug} />
       <Field name="price" label="PRICE (PKR)" type="number" defaultValue={product?.price ?? 0} required />
+      <Field name="quantity" label="QUANTITY" type="number" min={0} defaultValue={product?.quantity ?? 0} required />
       <label className="block">
         <span className="text-[11px] tracking-[0.16em] text-mute">BADGE</span>
         <select name="badge" defaultValue={product?.badge ?? ""} className="mt-2 w-full border border-line px-3 py-3">
@@ -34,8 +36,8 @@ export function ProductForm({ product }: { product?: Product }) {
       </label>
       <Field name="material" label="MATERIAL" defaultValue={product?.material} />
       <Field name="fit" label="SIZE & FIT" defaultValue={product?.fit} />
-      <Field name="care" label="CARE" defaultValue={product?.care} />
-      <Field name="shippingNote" label="SHIPPING NOTE" defaultValue={product?.shippingNote} />
+      <Field name="care" label="CARE" defaultValue={product?.care || DEFAULT_CARE} />
+      <Field name="shippingNote" label="SHIPPING & RETURNS" defaultValue={product?.shippingNote || DEFAULT_SHIPPING_NOTE} />
       <Field
         name="colors"
         label="COLORS (Name:#hex, comma separated)"
@@ -65,12 +67,14 @@ function Field({
   defaultValue,
   type = "text",
   required,
+  min,
 }: {
   name: string;
   label: string;
   defaultValue?: string | number;
   type?: string;
   required?: boolean;
+  min?: number;
 }) {
   return (
     <label className="block">
@@ -79,6 +83,7 @@ function Field({
         name={name}
         type={type}
         required={required}
+        min={min}
         defaultValue={defaultValue}
         className="mt-2 w-full border border-line px-3 py-3"
       />

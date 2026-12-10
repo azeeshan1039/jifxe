@@ -23,6 +23,7 @@ export default async function AdminProducts() {
             <tr className="border-b border-line">
               <th className="p-4">Piece</th>
               <th className="p-4">Price</th>
+              <th className="p-4">Qty</th>
               <th className="p-4">Badge</th>
               <th className="p-4">Status</th>
               <th className="p-4" />
@@ -47,6 +48,7 @@ export default async function AdminProducts() {
                   </div>
                 </td>
                 <td className="p-4">{formatPkr(p.price)}</td>
+                <td className="p-4">{p.quantity}</td>
                 <td className="p-4">{p.badge || "—"}</td>
                 <td className="p-4">{p.published ? "Live" : "Draft"}</td>
                 <td className="p-4 text-right">

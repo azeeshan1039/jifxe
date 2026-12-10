@@ -28,6 +28,7 @@ export type Product = {
   published: boolean;
   colors: ProductColor[];
   sizes: string[];
+  quantity: number;
   images: ProductImage[];
   createdAt: string;
 };
@@ -92,6 +93,7 @@ export type SiteSettings = {
   whatsapp: string;
   email: string;
   phone: string;
+  location: string;
   hours: string;
   instagram: string;
   facebook: string;

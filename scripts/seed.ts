@@ -31,6 +31,7 @@ async function main() {
       published: p.published,
       colors: p.colors,
       sizes: p.sizes,
+      quantity: p.quantity,
       images: p.images,
       created_at: p.createdAt,
     })),

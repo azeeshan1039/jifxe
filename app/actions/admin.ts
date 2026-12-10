@@ -13,6 +13,7 @@ import {
   updateReview,
   upsertProduct,
 } from "@/lib/db";
+import { DEFAULT_CARE, DEFAULT_SHIPPING_NOTE } from "@/lib/catalog-defaults";
 import { slugify } from "@/lib/format";
 import { createAdminClient, isSupabaseConfigured } from "@/lib/supabase/admin";
 import type { OrderStatus, PageContent, Product, ProductBadge, SiteSettings } from "@/lib/types";
@@ -52,13 +53,14 @@ export async function saveProductAction(formData: FormData) {
     description: String(formData.get("description") ?? ""),
     material: String(formData.get("material") ?? ""),
     fit: String(formData.get("fit") ?? ""),
-    care: String(formData.get("care") ?? ""),
-    shippingNote: String(formData.get("shippingNote") ?? ""),
+    care: String(formData.get("care") ?? "").trim() || DEFAULT_CARE,
+    shippingNote: String(formData.get("shippingNote") ?? "").trim() || DEFAULT_SHIPPING_NOTE,
     featured: formData.get("featured") === "on",
     isNew: formData.get("isNew") === "on",
     published: formData.get("published") === "on",
     colors: colors.length ? colors : [{ name: "Black", hex: "#111111" }],
     sizes: sizes.length ? sizes : ["S", "M", "L", "XL"],
+    quantity: Math.max(0, Number(formData.get("quantity") ?? 0)),
     images,
     createdAt: String(formData.get("createdAt") || new Date().toISOString()),
   };
@@ -115,11 +117,12 @@ export async function saveSettingsAction(formData: FormData) {
   await requireAdmin();
   const settings: SiteSettings = {
     announcement: String(formData.get("announcement") ?? ""),
-    shippingFee: Number(formData.get("shippingFee") ?? 350),
+    shippingFee: Number(formData.get("shippingFee") ?? 200),
     freeShippingThreshold: Number(formData.get("freeShippingThreshold") ?? 20000),
     whatsapp: String(formData.get("whatsapp") ?? ""),
     email: String(formData.get("email") ?? ""),
     phone: String(formData.get("phone") ?? ""),
+    location: String(formData.get("location") ?? "Lahore"),
     hours: String(formData.get("hours") ?? ""),
     instagram: String(formData.get("instagram") ?? ""),
     facebook: String(formData.get("facebook") ?? ""),

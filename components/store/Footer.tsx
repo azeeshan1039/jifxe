@@ -1,13 +1,12 @@
 import Link from "next/link";
+import { BrandLogo } from "@/components/BrandLogo";
 import type { SiteSettings } from "@/lib/types";
 
 export function Footer({ settings }: { settings: SiteSettings }) {
   return (
     <footer className="border-t border-[#333] bg-[#0a0a0a] px-[5vw] pb-[25px] pt-[70px] text-white">
       <div className="mb-[70px] flex items-start justify-between gap-8">
-        <Link href="/" className="logo-lg text-white">
-          JIFXE
-        </Link>
+        <BrandLogo invert size="lg" />
         <p className="text-right text-[11px] leading-[1.8] text-[#888]">
           Quiet confidence.
           <br />
@@ -15,7 +14,7 @@ export function Footer({ settings }: { settings: SiteSettings }) {
         </p>
       </div>
 
-      <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-10">
+      <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-10">
         <div className="flex flex-col items-start gap-[13px]">
           <strong className="mb-[13px] font-display text-[9px] font-medium tracking-[0.17em] text-[#777]">
             SHOP
@@ -51,23 +50,9 @@ export function Footer({ settings }: { settings: SiteSettings }) {
 
         <div className="flex flex-col items-start gap-[13px]">
           <strong className="mb-[13px] font-display text-[9px] font-medium tracking-[0.17em] text-[#777]">
-            FOLLOW
-          </strong>
-          <a href={settings.instagram} target="_blank" rel="noreferrer" className="text-[11px] text-[#c2c2c2]">
-            Instagram ↗
-          </a>
-          <a href={settings.facebook} target="_blank" rel="noreferrer" className="text-[11px] text-[#c2c2c2]">
-            Facebook ↗
-          </a>
-          <a href={settings.pinterest} target="_blank" rel="noreferrer" className="text-[11px] text-[#c2c2c2]">
-            Pinterest ↗
-          </a>
-        </div>
-
-        <div className="flex flex-col items-start gap-[13px]">
-          <strong className="mb-[13px] font-display text-[9px] font-medium tracking-[0.17em] text-[#777]">
             CONTACT
           </strong>
+          <span className="text-[11px] text-[#c2c2c2]">{settings.location}, Pakistan</span>
           <a href={`mailto:${settings.email}`} className="text-[11px] text-[#c2c2c2]">
             {settings.email}
           </a>
@@ -84,7 +69,7 @@ export function Footer({ settings }: { settings: SiteSettings }) {
           <Link href="/privacy">PRIVACY</Link>
           <Link href="/terms">TERMS</Link>
         </div>
-        <p>KARACHI, PAKISTAN</p>
+        <p>{settings.location.toUpperCase()}, PAKISTAN</p>
       </div>
     </footer>
   );
