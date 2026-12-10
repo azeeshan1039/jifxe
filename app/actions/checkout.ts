@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { cartSubtotal, getCart, setCart } from "@/lib/cart";
 import { createOrder, getSettings, releaseStock, reserveStock } from "@/lib/db";
+import { sendOrderPlacedEmail } from "@/lib/email";
 import { shippingCost } from "@/lib/format";
 import type { PaymentMethod } from "@/lib/types";
 
@@ -48,6 +49,12 @@ export async function placeOrderAction(formData: FormData) {
   } catch (err) {
     await releaseStock(cart);
     throw err;
+  }
+
+  try {
+    await sendOrderPlacedEmail(order);
+  } catch (err) {
+    console.error(`[email] Failed to send notification for ${order.orderNumber}`, err);
   }
 
   await setCart([]);
