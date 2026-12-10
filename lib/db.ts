@@ -144,6 +144,84 @@ export async function upsertProduct(product: Product) {
   return product;
 }
 
+type StockLine = { productId: string; quantity: number };
+
+function totalsByProduct(items: StockLine[]) {
+  const totals = new Map<string, number>();
+  for (const i of items) totals.set(i.productId, (totals.get(i.productId) ?? 0) + i.quantity);
+  return totals;
+}
+
+/** Decrements stock for every line, or none of them if any product lacks enough stock. */
+export async function reserveStock(items: StockLine[]): Promise<boolean> {
+  const totals = totalsByProduct(items);
+  if (isSupabaseConfigured()) {
+    const sb = createAdminClient();
+    if (sb) {
+      const taken: StockLine[] = [];
+      for (const [productId, qty] of totals) {
+        const { data } = await sb.from("products").select("quantity").eq("id", productId).maybeSingle();
+        const current = Number(data?.quantity ?? 0);
+        let ok = Boolean(data) && current >= qty;
+        if (ok) {
+          // Conditional on the value we read, so two simultaneous checkouts can't both take the last piece.
+          const { data: updated } = await sb
+            .from("products")
+            .update({ quantity: current - qty })
+            .eq("id", productId)
+            .eq("quantity", current)
+            .select("id");
+          ok = Boolean(updated?.length);
+        }
+        if (!ok) {
+          await releaseStock(taken);
+          return false;
+        }
+        taken.push({ productId, quantity: qty });
+      }
+      return true;
+    }
+  }
+  let ok = true;
+  await localMutate((s) => {
+    for (const [productId, qty] of totals) {
+      const p = s.products.find((x) => x.id === productId);
+      if (!p || p.quantity < qty) ok = false;
+    }
+    if (!ok) return;
+    for (const [productId, qty] of totals) {
+      const p = s.products.find((x) => x.id === productId);
+      if (p) p.quantity -= qty;
+    }
+  });
+  return ok;
+}
+
+export async function releaseStock(items: StockLine[]) {
+  const totals = totalsByProduct(items);
+  if (isSupabaseConfigured()) {
+    const sb = createAdminClient();
+    if (sb) {
+      for (const [productId, qty] of totals) {
+        const { data } = await sb.from("products").select("quantity").eq("id", productId).maybeSingle();
+        if (data) {
+          await sb
+            .from("products")
+            .update({ quantity: Number(data.quantity ?? 0) + qty })
+            .eq("id", productId);
+        }
+      }
+      return;
+    }
+  }
+  await localMutate((s) => {
+    for (const [productId, qty] of totals) {
+      const p = s.products.find((x) => x.id === productId);
+      if (p) p.quantity += qty;
+    }
+  });
+}
+
 export async function deleteProduct(id: string) {
   if (isSupabaseConfigured()) {
     const sb = createAdminClient();

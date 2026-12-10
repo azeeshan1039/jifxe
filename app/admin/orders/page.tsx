@@ -1,16 +1,22 @@
 import { deleteOrderAction, updateOrderAction } from "@/app/actions/admin";
 import { OrderDetailsModal } from "@/components/admin/OrderDetailsModal";
+import { StockError } from "@/components/admin/StockError";
 import { getOrders } from "@/lib/db";
 import { formatDate, formatPkr } from "@/lib/format";
 
 const statuses = ["pending", "confirmed", "shipped", "delivered", "cancelled"] as const;
 
-export default async function AdminOrders() {
-  const orders = await getOrders();
+export default async function AdminOrders({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const [{ error }, orders] = await Promise.all([searchParams, getOrders()]);
   return (
     <div>
       <p className="label">SALES</p>
       <h1 className="display-section mb-8 mt-2">ORDERS.</h1>
+      {error === "stock" && <StockError />}
       <div className="overflow-x-auto bg-paper">
         <table className="w-full text-left text-sm">
           <thead className="text-[11px] tracking-[0.14em] text-mute">
@@ -39,6 +45,7 @@ export default async function AdminOrders() {
                 <td className="p-4">
                   <form action={updateOrderAction} className="flex items-center gap-2">
                     <input type="hidden" name="id" value={o.id} />
+                    <input type="hidden" name="returnTo" value="/admin/orders" />
                     <select
                       name="status"
                       defaultValue={o.status}

@@ -1,12 +1,16 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { isAdmin } from "@/lib/admin-auth";
 import {
   deleteOrder,
   deleteProduct,
   deleteReview,
   deleteSubscriber,
+  getOrder,
+  releaseStock,
+  reserveStock,
   savePage,
   saveSettings,
   updateOrderStatus,
@@ -76,8 +80,24 @@ export async function deleteProductAction(formData: FormData) {
 
 export async function updateOrderAction(formData: FormData) {
   await requireAdmin();
-  await updateOrderStatus(String(formData.get("id")), String(formData.get("status")) as OrderStatus);
-  revalidatePath("/admin/orders");
+  const id = String(formData.get("id"));
+  const status = String(formData.get("status")) as OrderStatus;
+  const returnTo = String(formData.get("returnTo") ?? "");
+  const back = returnTo.startsWith("/admin/orders") ? returnTo : "/admin/orders";
+  const order = await getOrder(id);
+  if (!order) return;
+
+  const wasCancelled = order.status === "cancelled";
+  const nowCancelled = status === "cancelled";
+  if (!wasCancelled && nowCancelled) {
+    await releaseStock(order.items);
+  } else if (wasCancelled && !nowCancelled) {
+    if (!(await reserveStock(order.items))) redirect(`${back}?error=stock`);
+  }
+
+  await updateOrderStatus(order.id, status);
+  revalidatePath("/", "layout");
+  redirect(back);
 }
 
 export async function deleteOrderAction(formData: FormData) {
